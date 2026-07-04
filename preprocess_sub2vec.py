@@ -2,10 +2,14 @@ import pandas as pd
 import torch
 import pickle
 import numpy as np
-import os 
+import os
+import argparse
 
 #Parameters
-DATAPATH = "./dataset/"
+parser = argparse.ArgumentParser(description="Preprocess the Elliptic2 dataset for Sub2Vec.")
+parser.add_argument("--datapath", default=os.environ.get("ELLIPTIC2_DATAPATH", "./dataset"),
+                    help="Folder with the unzipped Elliptic2 CSV files (default: ./dataset).")
+DATAPATH = parser.parse_args().datapath
 
 #Read in Node ID
 n2id = {}
@@ -14,13 +18,13 @@ with open('n2id.pkl', 'rb') as handle:
 
 #Read in Subgraph ID
 cc2id = {}
-cc = pd.read_csv(DATAPATH+"/connected_components.csv")
+cc = pd.read_csv(os.path.join(DATAPATH, "connected_components.csv"))
 for row in cc.itertuples(index=True):
     cc2id[int(row[1])] =int(row[0])
 
 #Read in Nodes in Subgraph
 sub = {}
-node = pd.read_csv(DATAPATH+"/nodes.csv")
+node = pd.read_csv(os.path.join(DATAPATH, "nodes.csv"))
 for row in node.itertuples(index=False):
     if cc2id[int(row[1])] in sub.keys():
         sub[cc2id[int(row[1])]].append(n2id[int(row[0])])

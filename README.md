@@ -42,18 +42,18 @@ Now, you need to preprocess Elliptic2 to obtain the specific input format for ea
 
 #### GLASS and GNNSeg
 
-To preprocess for GLASS and GNNSeg, edit `DATAPATH` in `preprocess_glass.py` and run
+To preprocess for GLASS and GNNSeg, run (use `--datapath` if your data is not in `./dataset`)
 ```
 python preprocess_glass.py
 ```
 which will produce three files: `edge_list.txt`, `subgraph.pth`, `n2id.pkl`. 
 
-The first two files are the required inputs for GLASS, which should be move into `GLASS/dataset/elliptic`. The file `n2id.pkl` will store a dictionary that converts node id in Ellptic2 to node id in GLASS for reference. Note that the train/val split is fixed given the random seeds, but you can change the split size at the top of the python script.
+The first two files are the required inputs for GLASS, which should be move into `GLASS/dataset/elliptic`. The file `n2id.pkl` will store a dictionary that converts node id in Ellptic2 to node id in GLASS for reference. Note that the train/val/test split is fixed (roughly 80/10/10) by the deterministic per-subgraph assignment in the script.
 
 
 #### Sub2vec
 
-To preprocess for Sub2Vec, edit `DATAPATH` in `preprocess_sub2vec.py` and run
+To preprocess for Sub2Vec, run (use `--datapath` if needed)
 ```
 python preprocess_sub2vec.py
 ```

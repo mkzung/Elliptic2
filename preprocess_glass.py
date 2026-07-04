@@ -3,15 +3,18 @@ import torch
 import random
 import time
 import pickle
+import argparse
+import os
 
 #Parameters
-DATAPATH = "./dataset/"
-train = 0.8 #percentage of training subgraph
-val = 0.1 #percentage of validation subgraph
+parser = argparse.ArgumentParser(description="Preprocess the Elliptic2 dataset for GLASS and GNNSeg.")
+parser.add_argument("--datapath", default=os.environ.get("ELLIPTIC2_DATAPATH", "./dataset"),
+                    help="Folder with the unzipped Elliptic2 CSV files (default: ./dataset).")
+DATAPATH = parser.parse_args().datapath
 
 #Read in nodes
 start = time.time()
-feat = pd.read_csv(DATAPATH+"/background_nodes.csv")
+feat = pd.read_csv(os.path.join(DATAPATH, "background_nodes.csv"))
 print(list(feat.columns[1:]))
 print(feat.head())
 print("load background node time", time.time()-start)
@@ -31,7 +34,7 @@ with open('n2id.pkl', 'wb') as fp:
     pickle.dump(n2id, fp)
 
 #Read in edge list
-edge = pd.read_csv(DATAPATH+"/background_edges.csv",usecols=["clId1","clId2"])
+edge = pd.read_csv(os.path.join(DATAPATH, "background_edges.csv"),usecols=["clId1","clId2"])
 print("load background edge time", time.time()-start)
 print("total number of edge: ",len(edge))
 start = time.time()
@@ -42,7 +45,7 @@ for t in edge.itertuples(index=False):
     if n2id[c1] > maxid:
         print("WARNING NODE OUT OF RANGE:",c1,n2id[c1])
     if n2id[c2] > maxid:
-        print("WARNING NODE OUT OF RANGE:",c2,n2id[c1])
+        print("WARNING NODE OUT OF RANGE:",c2,n2id[c2])
     file.write(str(n2id[c1])+" "+str(n2id[c2])+"\n")
 file.close()
 print("time to store edgelist", time.time()-start)
@@ -51,9 +54,9 @@ print("time to store edgelist", time.time()-start)
 #Read in Subgraph
 
 start = time.time()
-cc = pd.read_csv(DATAPATH+"connected_components.csv")
-edge = pd.read_csv(DATAPATH+"edges.csv")
-node = pd.read_csv(DATAPATH+"nodes.csv")
+cc = pd.read_csv(os.path.join(DATAPATH, "connected_components.csv"))
+edge = pd.read_csv(os.path.join(DATAPATH, "edges.csv"))
+node = pd.read_csv(os.path.join(DATAPATH, "nodes.csv"))
 print("load rest time", time.time()-start)
 start = time.time()
 
